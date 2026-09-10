@@ -588,10 +588,6 @@ void ui_graphs_update_visibility(struct ui_psensor *ui)
 	net = graph_has_enabled_sensors(ui->sensors, ui->config,
 					GRAPH_KIND_NETRATE);
 
-	/* keep one graph so the "no graphs enabled" hint has a home */
-	if (!temp && !pct && !net)
-		temp = 1;
-
 	gtk_widget_set_visible(w_graph, temp);
 	gtk_widget_set_visible(w_graph_percent, pct);
 	gtk_widget_set_visible(w_graph_net, net);

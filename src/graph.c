@@ -170,11 +170,20 @@ static struct psensor **list_filter_graph_enabled(struct psensor **sensors,
 		}
 		free(selected);
 
-		/* Include RPM and aggregate sensors that have graph enabled. */
+		/* Ticked sensors are always plotted too (temperatures,
+		 * fans, aggregates), unless already among the top N. */
 		for (cur = sensors; *cur; cur++) {
 			s = *cur;
-			if ((s->type & (SENSOR_TYPE_RPM | SENSOR_TYPE_AGGREGATE)) &&
-			    config_is_sensor_graph_enabled(s->id))
+			if (!is_temp_graph_sensor(s) ||
+			    !config_is_sensor_graph_enabled(s->id))
+				continue;
+			already = 0;
+			for (j = 0; j < i; j++)
+				if (result[j] == s) {
+					already = 1;
+					break;
+				}
+			if (!already)
 				result[i++] = s;
 		}
 	} else {

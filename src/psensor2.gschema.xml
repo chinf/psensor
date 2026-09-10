@@ -60,11 +60,11 @@
       axis. Default is 10.</description>
     </key>
     <key name="graph-auto-follow-top-temps" type="b">
-      <default>true</default>
+      <default>false</default>
       <summary>Automatically show the hottest temperature sensors</summary>
-      <description>When enabled, the graph automatically displays the
-      top N hottest temperature sensors regardless of per-sensor
-      graph_enabled settings.</description>
+      <description>When enabled, the temperature graph also displays
+      the N hottest temperature sensors in addition to the sensors
+      whose graph checkbox is ticked.</description>
     </key>
     <key name="graph-auto-follow-top-temps-count" type="i">
       <default>5</default>
