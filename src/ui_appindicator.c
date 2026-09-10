@@ -31,8 +31,8 @@
 #include <ui_status.h>
 #include <ui_pref.h>
 
-static const char *ICON = "psensor_normal";
-static const char *ATTENTION_ICON = "psensor_hot";
+static const char *ICON = "psensor2_normal";
+static const char *ATTENTION_ICON = "psensor2_hot";
 
 static const char *GLADE_FILE
 = PACKAGE_DATA_DIR G_DIR_SEPARATOR_S "psensor-appindicator.glade";
@@ -317,7 +317,7 @@ void ui_appindicator_init(struct ui_psensor *ui)
 	ui_psensor = ui;
 
 	indicator = app_indicator_new
-		("psensor",
+		("psensor2",
 		 ICON,
 		 APP_INDICATOR_CATEGORY_APPLICATION_STATUS);
 

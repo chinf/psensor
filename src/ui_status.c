@@ -19,8 +19,8 @@
 #include <plog.h>
 #include "ui_status.h"
 
-static const char *ICON = "psensor_normal";
-static const char *ATTENTION_ICON = "psensor_hot";
+static const char *ICON = "psensor2_normal";
+static const char *ATTENTION_ICON = "psensor2_hot";
 
 static GtkStatusIcon *status;
 static unsigned int status_attention;

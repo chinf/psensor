@@ -72,8 +72,8 @@ static char *get_default_path(void)
 	home = getenv("HOME");
 
 	if (home) {
-		dir = malloc(strlen(home)+1+strlen(".psensor")+1);
-		sprintf(dir, "%s/%s", home, ".psensor");
+		dir = malloc(strlen(home)+1+strlen(".psensor2")+1);
+		sprintf(dir, "%s/%s", home, ".psensor2");
 		mkdir(dir, 0777);
 
 		path = malloc(strlen(dir)+1+strlen(DEFAULT_FILENAME)+1);

@@ -1,0 +1,58 @@
+name: Build
+
+on:
+  push:
+    branches: ['**']
+    tags: ['v*']
+  pull_request:
+
+jobs:
+  deb:
+    name: Debian package (${{ matrix.image }})
+    runs-on: ubuntu-latest
+    container: ${{ matrix.image }}
+    strategy:
+      fail-fast: false
+      matrix:
+        image: ['ubuntu:24.04', 'ubuntu:22.04', 'debian:bookworm']
+    steps:
+      - name: Install build dependencies
+        run: |
+          apt-get update
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+            devscripts equivs git ca-certificates lintian
+      - uses: actions/checkout@v4
+      - name: Install package build dependencies from debian/control
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          mk-build-deps -i -r -t 'apt-get -y --no-install-recommends' debian/control
+      - name: Build
+        run: dpkg-buildpackage -us -uc -b
+      - name: Lintian
+        run: lintian --fail-on error ../*.changes || true
+      - name: Collect artifacts
+        shell: bash
+        run: |
+          mkdir -p out
+          tag=$(echo "${{ matrix.image }}" | tr ':' '-')
+          for f in ../*.deb; do cp "$f" "out/$(basename "${f%.deb}")_${tag}.deb"; done
+          ls -l out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: deb-${{ strategy.job-index }}
+          path: out/*.deb
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: deb
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: dist/**/*.deb
+          generate_release_notes: true

@@ -1,5 +1,5 @@
 <schemalist>
-  <schema id="psensor" path="/apps/psensor/">
+  <schema id="psensor2" path="/apps/psensor2/">
     <key name="graph-alpha-channel-enabled" type="b">
       <default>false</default>
       <summary>Whether the alpha channel is enabled</summary>

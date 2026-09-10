@@ -60,7 +60,7 @@ static const char *program_name;
 
 static void print_version(void)
 {
-	printf("psensor %s\n", VERSION);
+	printf("%s %s\n", PACKAGE_NAME, VERSION);
 	printf(_("Copyright (C) %s jeanfi@gmail.com\n"
 		 "License GPLv2: GNU GPL version 2 or later "
 		 "<http://www.gnu.org/licenses/old-licenses/gpl-2.0.html>\n"
@@ -85,7 +85,7 @@ static void print_help(void)
 	puts("");
 
 	puts(_(
-"  -u, --url=URL       the URL of the psensor-server,\n"
+"  -u, --url=URL       the URL of the psensor2-server,\n"
 "                      example: http://hostname:3131"));
 	puts(_(
 "  -n, --new-instance  force the creation of a new Psensor2 application"));
@@ -502,7 +502,7 @@ int main(int argc, char **argv)
 
 	log_init();
 
-	app = g_application_new("wpitchoune.psensor", 0);
+	app = g_application_new(PSENSOR2_APP_ID, 0);
 
 	g_application_register(app, NULL, NULL);
 

@@ -429,7 +429,7 @@ static void init(void)
 	log_fct_enter();
 
 	if (!settings)
-		settings = g_settings_new("psensor");
+		settings = g_settings_new("psensor2");
 
 	log_fct_exit();
 }
@@ -545,6 +545,25 @@ void config_save(const struct config *c)
 	set_int(KEY_INTERFACE_WINDOW_DIVIDER_POS, c->window_divider_pos);
 }
 
+/* Copies $HOME/.psensor/psensor.cfg into the new user dir, if any. */
+static void migrate_from_psensor(const char *home, const char *dst_dir)
+{
+	char *src, *dst, *data;
+	gsize len;
+
+	src = g_build_filename(home, ".psensor", "psensor.cfg", NULL);
+	dst = g_build_filename(dst_dir, "psensor.cfg", NULL);
+
+	if (g_file_get_contents(src, &data, &len, NULL)) {
+		if (g_file_set_contents(dst, data, len, NULL))
+			log_info(_("Imported sensor settings from %s"), src);
+		g_free(data);
+	}
+
+	g_free(src);
+	g_free(dst);
+}
+
 const char *get_psensor_user_dir(void)
 {
 	const char *home;
@@ -557,9 +576,13 @@ const char *get_psensor_user_dir(void)
 		if (!home)
 			return NULL;
 
-		user_dir = path_append(home, ".psensor");
+		user_dir = path_append(home, ".psensor2");
 
-		if (mkdir(user_dir, 0700) == -1 && errno != EEXIST) {
+		if (mkdir(user_dir, 0700) == 0) {
+			/* First run: carry over the per-sensor settings
+			 * (names, colors, thresholds) of a psensor install. */
+			migrate_from_psensor(home, user_dir);
+		} else if (errno != EEXIST) {
 			log_err(_("Failed to create the directory %s: %s"),
 				user_dir,
 				strerror(errno));

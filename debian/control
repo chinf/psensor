@@ -1,0 +1,49 @@
+Source: psensor2
+Section: utils
+Priority: optional
+Maintainer: Jeremy Rutman <jeremy.rutman@gmail.com>
+Build-Depends: debhelper-compat (= 13),
+               autoconf,
+               automake,
+               autopoint,
+               gettext,
+               help2man,
+               pkgconf,
+               libayatana-appindicator3-dev,
+               libatasmart-dev,
+               libcurl4-gnutls-dev,
+               libgtk-3-dev,
+               libgtop2-dev,
+               libjson-c-dev,
+               libnotify-dev,
+               libsensors-dev,
+               libudisks2-dev,
+               libx11-dev,
+               libxext-dev
+Standards-Version: 4.6.2
+Homepage: https://github.com/jeremy-rutman/psensor2
+Vcs-Browser: https://github.com/jeremy-rutman/psensor2
+Vcs-Git: https://github.com/jeremy-rutman/psensor2.git
+Rules-Requires-Root: no
+
+Package: psensor2
+Architecture: any
+Depends: ${misc:Depends},
+         ${shlibs:Depends}
+Recommends: lm-sensors
+Description: hardware temperature, usage and network graphs with a real axis
+ Psensor2 is a GTK+ application for monitoring hardware sensors. It is a
+ maintained fork of psensor with three stacked, auto-hiding graphs for
+ temperatures and fans, percentages (CPU, memory, battery charge) and
+ network traffic rates, each with a labelled axis and grid.
+ .
+ It can monitor:
+  * motherboard and CPU temperatures and fan speeds (lm-sensors),
+  * hard disk temperatures (atasmart, udisks2 or hddtemp),
+  * CPU and memory usage (gtop2),
+  * battery charge level,
+  * incoming and outgoing network traffic per interface,
+  * derived "hottest sensor" and "average temperature" values,
+ and raises desktop notifications when a threshold is exceeded.
+ .
+ Psensor2 installs alongside psensor without conflicts.

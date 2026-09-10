@@ -32,7 +32,7 @@
 
 #include "psensor.h"
 
-#define PSENSOR_ICON "psensor"
+#define PSENSOR_ICON "psensor2"
 
 struct ui_psensor {
 	struct psensor **sensors;

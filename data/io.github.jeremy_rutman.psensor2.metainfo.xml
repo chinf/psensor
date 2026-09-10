@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.jeremy_rutman.psensor2</id>
+  <name>Psensor2</name>
+  <summary>Hardware temperature, usage and network graphs</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-2.0-or-later</project_license>
+  <developer id="io.github.jeremy_rutman">
+    <name>Jeremy Rutman</name>
+  </developer>
+  <description>
+    <p>
+      Psensor2 monitors hardware sensors and plots them on three stacked
+      graphs: temperatures and fan speeds, percentages such as CPU usage,
+      free memory and battery charge, and network traffic rates. Each
+      graph has a labelled axis with grid lines and disappears when no
+      sensor of its group is selected.
+    </p>
+    <p>
+      It reads lm-sensors, disk temperatures, CPU and memory usage, the
+      battery charge level and per-interface network traffic, adds derived
+      hottest-sensor and average-temperature curves, and raises desktop
+      notifications when a threshold is exceeded. Psensor2 is a maintained
+      fork of psensor.
+    </p>
+  </description>
+  <launchable type="desktop-id">io.github.jeremy_rutman.psensor2.desktop</launchable>
+  <url type="homepage">https://github.com/jeremy-rutman/psensor2</url>
+  <url type="bugtracker">https://github.com/jeremy-rutman/psensor2/issues</url>
+  <url type="vcs-browser">https://github.com/jeremy-rutman/psensor2</url>
+  <content_rating type="oars-1.1"/>
+  <categories>
+    <category>System</category>
+    <category>Monitor</category>
+  </categories>
+  <provides>
+    <binary>psensor2</binary>
+  </provides>
+  <releases>
+    <release version="2.0.0" date="2026-09-10">
+      <description>
+        <p>First release of the Psensor2 fork: gridded axes, three grouped
+        auto-hiding graphs, battery, network and derived temperature
+        sensors, grouped legend.</p>
+      </description>
+    </release>
+  </releases>
+</component>

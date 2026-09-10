@@ -229,7 +229,7 @@ void ui_show_about_dialog(GtkWindow *parent)
 #if GTK_CHECK_VERSION(3, 12, 0)
 		 "license-type", GTK_LICENSE_GPL_2_0,
 #endif
-		 "logo-icon-name", "psensor",
+		 "logo-icon-name", "psensor2",
 		 "program-name", "Psensor2",
 		 "title", _("About Psensor2"),
 		 "translator-credits", _("translator-credits"),
@@ -368,11 +368,11 @@ void ui_window_create(struct ui_psensor *ui)
 				    cfg->window_h);
 
 	icon_theme = gtk_icon_theme_get_default();
-	icon = gtk_icon_theme_load_icon(icon_theme, "psensor", 48, 0, NULL);
+	icon = gtk_icon_theme_load_icon(icon_theme, "psensor2", 48, 0, NULL);
 	if (icon)
 		gtk_window_set_icon(GTK_WINDOW(window), icon);
 	else
-		log_err(_("Failed to load Psensor icon."));
+		log_err(_("Failed to load Psensor2 icon."));
 
 	g_signal_connect(window,
 			 "delete_event", G_CALLBACK(on_delete_event_cb), ui);
