@@ -17,7 +17,6 @@ SUBDIRS = doc \
 
 dist_doc_DATA = AUTHORS \
 	COPYING \
-	INSTALL \
 	NEWS \
 	NEWS.html \
 	README \
