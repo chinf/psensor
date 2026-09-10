@@ -40,7 +40,36 @@ on_expose_event(GtkWidget *widget, GdkEventExpose *event, gpointer data)
 	graph_update(ui_psensor->sensors,
 		     ui_get_graph(),
 		     ui_psensor->config,
-		     ui_psensor->main_window);
+		     ui_psensor->main_window,
+		     GRAPH_KIND_TEMP);
+
+	return FALSE;
+}
+
+static gboolean
+on_expose_event_percent(GtkWidget *widget, GdkEventExpose *event, gpointer data)
+{
+	struct ui_psensor *ui_psensor = (struct ui_psensor *)data;
+
+	graph_update(ui_psensor->sensors,
+		     ui_get_graph_percent(),
+		     ui_psensor->config,
+		     ui_psensor->main_window,
+		     GRAPH_KIND_PERCENT);
+
+	return FALSE;
+}
+
+static gboolean
+on_expose_event_net(GtkWidget *widget, GdkEventExpose *event, gpointer data)
+{
+	struct ui_psensor *ui_psensor = (struct ui_psensor *)data;
+
+	graph_update(ui_psensor->sensors,
+		     ui_get_graph_net(),
+		     ui_psensor->config,
+		     ui_psensor->main_window,
+		     GRAPH_KIND_NETRATE);
 
 	return FALSE;
 }
@@ -74,6 +103,16 @@ void ui_graph_create(struct ui_psensor *ui)
 	g_signal_connect(GTK_WIDGET(w_graph),
 			 "button_press_event",
 			 (GCallback) on_graph_clicked, ui);
+
+	g_signal_connect(GTK_WIDGET(ui_get_graph_percent()),
+			 "draw",
+			 G_CALLBACK(on_expose_event_percent),
+			 ui);
+
+	g_signal_connect(GTK_WIDGET(ui_get_graph_net()),
+			 "draw",
+			 G_CALLBACK(on_expose_event_net),
+			 ui);
 
 	log_debug("ui_graph_create() ends");
 }

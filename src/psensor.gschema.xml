@@ -16,7 +16,7 @@
       maximum opacity.</description>
     </key>
     <key name="graph-background-color" type="s">
-      <default>'#e8f4e8f4a8f5'</default>
+      <default>'#000000000000'</default>
       <summary>The color of the background of the graph
       canvas</summary>
       <description>The color of the background of the graph canvas as
@@ -46,6 +46,43 @@
       <summary>Whether smooth curves are enabled</summary>
       <description>Whether curves are drawn using Bezier algorithm
       for a smoother visual rendering .</description>
+    </key>
+    <key name="graph-y-axis-step" type="d">
+      <default>5</default>
+      <summary>Y-axis label and grid step size</summary>
+      <description>Interval between y-axis tick marks and horizontal
+      grid lines (in degrees or percent). Default is 5.</description>
+    </key>
+    <key name="graph-x-grid-divisions" type="i">
+      <default>10</default>
+      <summary>Number of vertical grid divisions (time axis)</summary>
+      <description>Number of vertical grid lines dividing the time
+      axis. Default is 10.</description>
+    </key>
+    <key name="graph-auto-follow-top-temps" type="b">
+      <default>true</default>
+      <summary>Automatically show the hottest temperature sensors</summary>
+      <description>When enabled, the graph automatically displays the
+      top N hottest temperature sensors regardless of per-sensor
+      graph_enabled settings.</description>
+    </key>
+    <key name="graph-auto-follow-top-temps-count" type="i">
+      <default>5</default>
+      <summary>Number of top temperature sensors to auto-follow</summary>
+      <description>How many of the hottest temperature sensors to
+      display when auto-follow is enabled.</description>
+    </key>
+    <key name="aggregate-max-temp-enabled" type="b">
+      <default>true</default>
+      <summary>Show a "hottest sensor" derived sensor</summary>
+      <description>Whether a derived sensor reporting the maximum of
+      all temperature sensors is created.</description>
+    </key>
+    <key name="aggregate-avg-temp-enabled" type="b">
+      <default>true</default>
+      <summary>Show an "average temperature" derived sensor</summary>
+      <description>Whether a derived sensor reporting the average of
+      all temperature sensors is created.</description>
     </key>
     <key name="interface-hide-on-startup" type="b">
       <default>false</default>
@@ -219,6 +256,20 @@
       hard disks information.</summary>
       <description>Whether the lm-sensors library is used to
       retrieved hard disks information.</description>
+    </key>
+    <key name="provider-battery-enabled" type="b">
+      <default>true</default>
+      <summary>Whether battery charge levels are monitored.</summary>
+      <description>Whether the charge level (percent) of batteries
+      found under /sys/class/power_supply is monitored and can be
+      shown on the percent graph.</description>
+    </key>
+    <key name="provider-net-enabled" type="b">
+      <default>true</default>
+      <summary>Whether network traffic rates are monitored.</summary>
+      <description>Whether incoming and outgoing traffic rates of the
+      network interfaces listed in /proc/net/dev are monitored and can
+      be shown on the data rate graph.</description>
     </key>
   </schema>
 </schemalist>

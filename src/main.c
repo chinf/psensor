@@ -37,6 +37,9 @@
 #include <lmsensor.h>
 #include <notify_cmd.h>
 #include <nvidia.h>
+#include <paggregate.h>
+#include <pbattery.h>
+#include <pnet.h>
 #include <pgtop2.h>
 #include <pmutex.h>
 #include <psensor.h>
@@ -85,7 +88,7 @@ static void print_help(void)
 "  -u, --url=URL       the URL of the psensor-server,\n"
 "                      example: http://hostname:3131"));
 	puts(_(
-"  -n, --new-instance  force the creation of a new Psensor application"));
+"  -n, --new-instance  force the creation of a new Psensor2 application"));
 	puts("");
 
 	puts(_("  -d, --debug=LEVEL   "
@@ -142,6 +145,9 @@ static void *update_measures(void *data)
 		amd_psensor_list_update(sensors);
 		udisks2_psensor_list_update(sensors);
 		gtop2_psensor_list_update(sensors);
+		battery_psensor_list_update(sensors);
+		net_psensor_list_update(sensors);
+		aggregate_psensor_list_update(sensors);
 		atasmart_psensor_list_update(sensors);
 		hddtemp_psensor_list_update(sensors);
 
@@ -191,7 +197,13 @@ static gboolean ui_refresh_thread(gpointer data)
 
 	pmutex_lock(&ui->sensors_mutex);
 
-	graph_update(ui->sensors, ui_get_graph(), ui->config, ui->main_window);
+	ui_graphs_update_visibility(ui);
+	graph_update(ui->sensors, ui_get_graph(), ui->config, ui->main_window,
+		     GRAPH_KIND_TEMP);
+	graph_update(ui->sensors, ui_get_graph_percent(), ui->config,
+		     ui->main_window, GRAPH_KIND_PERCENT);
+	graph_update(ui->sensors, ui_get_graph_net(), ui->config,
+		     ui->main_window, GRAPH_KIND_NETRATE);
 
 	ui_sensorlist_update(ui, 0);
 
@@ -266,6 +278,10 @@ static void associate_preferences(struct psensor **sensors)
 	while (*sensor_cur) {
 		char *n;
 		struct psensor *s = *sensor_cur;
+
+		/* Derived sensors are graphed by default. */
+		if (s->type & SENSOR_TYPE_AGGREGATE)
+			config_init_sensor_graph_enabled(s->id, true);
 
 		n = config_get_sensor_name(s->id);
 
@@ -415,6 +431,16 @@ static struct psensor **create_sensors_list(const char *url)
 
 		if (config_is_udisks2_enabled())
 			udisks2_psensor_list_append(&sensors, 600);
+
+		if (config_is_battery_enabled())
+			battery_psensor_list_append(&sensors, 600);
+
+		if (config_is_net_enabled())
+			net_psensor_list_append(&sensors, 600);
+
+		aggregate_psensor_list_append(&sensors, 600,
+					      config_is_aggregate_max_enabled(),
+					      config_is_aggregate_avg_enabled());
 	}
 
 	associate_preferences(sensors);
@@ -482,7 +508,7 @@ int main(int argc, char **argv)
 
 	if (!new_instance && g_application_get_is_remote(app)) {
 		g_application_activate(app);
-		log_warn(_("A Psensor instance already exists."));
+		log_warn(_("A Psensor2 instance already exists."));
 		exit(EXIT_SUCCESS);
 	}
 

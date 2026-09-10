@@ -64,6 +64,12 @@ struct config {
 
 	bool slog_enabled;
 	int slog_interval;
+
+	double graph_y_axis_step;
+	int graph_x_grid_divisions;
+
+	bool graph_auto_follow_top_temps;
+	int graph_auto_follow_top_temps_count;
 };
 
 /* Loads psensor configuration */
@@ -86,6 +92,8 @@ bool config_get_sensor_alarm_enabled(const char *);
 void config_set_sensor_alarm_enabled(const char *, bool);
 
 bool config_is_sensor_graph_enabled(const char *);
+/* Sets the graph flag only if no value is stored yet for the sensor. */
+void config_init_sensor_graph_enabled(const char *, bool);
 void config_set_sensor_graph_enabled(const char *, bool);
 
 char *config_get_sensor_name(const char *);
@@ -105,6 +113,18 @@ int config_get_slog_interval(void);
 bool config_is_smooth_curves_enabled(void);
 void config_set_smooth_curves_enabled(bool);
 
+double config_get_graph_y_axis_step(void);
+void config_set_graph_y_axis_step(double);
+
+int config_get_graph_x_grid_divisions(void);
+void config_set_graph_x_grid_divisions(int);
+
+bool config_get_graph_auto_follow_top_temps(void);
+void config_set_graph_auto_follow_top_temps(bool);
+
+int config_get_graph_auto_follow_top_temps_count(void);
+void config_set_graph_auto_follow_top_temps_count(int);
+
 int config_get_sensor_position(const char *);
 void config_set_sensor_position(const char *, int);
 
@@ -122,6 +142,18 @@ void config_set_gtop2_enable(bool);
 
 bool config_is_udisks2_enabled(void);
 void config_set_udisks2_enable(bool);
+
+bool config_is_battery_enabled(void);
+void config_set_battery_enable(bool);
+
+bool config_is_net_enabled(void);
+void config_set_net_enable(bool);
+
+bool config_is_aggregate_max_enabled(void);
+void config_set_aggregate_max_enable(bool);
+
+bool config_is_aggregate_avg_enabled(void);
+void config_set_aggregate_avg_enable(bool);
 
 bool config_is_hddtemp_enabled(void);
 void config_set_hddtemp_enable(bool);

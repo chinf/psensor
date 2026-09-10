@@ -17,8 +17,10 @@
  * 02110-1301 USA
  */
 #include <stdlib.h>
+#include <string.h>
 
 #include <cfg.h>
+#include <graph.h>
 #include <slog.h>
 #include <ui.h>
 #include <ui_appindicator.h>
@@ -30,20 +32,27 @@
 
 static GtkWidget *w_sensors_scrolled_tree;
 static GtkWidget *w_graph;
+static GtkWidget *w_graph_percent;
+static GtkWidget *w_graph_net;
+static GtkWidget *w_graphs_box;
+static struct ui_psensor *ui_ref;
 static GtkContainer *w_sensor_box;
 static GtkContainer *w_main_box;
+
+static void
+on_sensor_box_size_allocate(GtkWidget *, GdkRectangle *, gpointer);
 
 static void update_layout(void)
 {
 	enum sensorlist_position sensorlist_pos;
 
 	g_object_ref(w_sensors_scrolled_tree);
-	g_object_ref(w_graph);
+	g_object_ref(w_graphs_box);
 
 	gtk_container_remove(w_sensor_box,
 			     w_sensors_scrolled_tree);
 
-	gtk_container_remove(w_sensor_box, w_graph);
+	gtk_container_remove(w_sensor_box, w_graphs_box);
 
 	gtk_container_remove(w_main_box, GTK_WIDGET(w_sensor_box));
 
@@ -63,7 +72,7 @@ static void update_layout(void)
 
 	if (sensorlist_pos == SENSORLIST_POSITION_RIGHT
 	    || sensorlist_pos == SENSORLIST_POSITION_BOTTOM) {
-		gtk_paned_pack1(GTK_PANED(w_sensor_box), w_graph, TRUE, TRUE);
+		gtk_paned_pack1(GTK_PANED(w_sensor_box), w_graphs_box, TRUE, TRUE);
 		gtk_paned_pack2(GTK_PANED(w_sensor_box),
 				w_sensors_scrolled_tree,
 				FALSE,
@@ -73,13 +82,16 @@ static void update_layout(void)
 				w_sensors_scrolled_tree,
 				FALSE,
 				TRUE);
-		gtk_paned_pack2(GTK_PANED(w_sensor_box), w_graph, TRUE, TRUE);
+		gtk_paned_pack2(GTK_PANED(w_sensor_box), w_graphs_box, TRUE, TRUE);
 	}
 
 	g_object_unref(w_sensors_scrolled_tree);
-	g_object_unref(w_graph);
+	g_object_unref(w_graphs_box);
 
 	gtk_widget_show_all(GTK_WIDGET(w_sensor_box));
+
+	if (ui_ref)
+		ui_graphs_update_visibility(ui_ref);
 }
 
 static void set_decoration(GtkWindow *win)
@@ -210,7 +222,7 @@ void ui_show_about_dialog(GtkWindow *parent)
 		(parent,
 		 "authors", authors,
 		 "comments",
-		 _("Psensor is a GTK+ application for monitoring hardware "
+		 _("Psensor2 is a GTK+ application for monitoring hardware "
 		   "sensors"),
 		 "copyright",
 		 _("Copyright(c) 2010-2016 jeanfi@gmail.com"),
@@ -218,8 +230,8 @@ void ui_show_about_dialog(GtkWindow *parent)
 		 "license-type", GTK_LICENSE_GPL_2_0,
 #endif
 		 "logo-icon-name", "psensor",
-		 "program-name", "Psensor",
-		 "title", _("About Psensor"),
+		 "program-name", "Psensor2",
+		 "title", _("About Psensor2"),
 		 "translator-credits", _("translator-credits"),
 		 "version", VERSION,
 		 "website", PACKAGE_URL,
@@ -375,6 +387,13 @@ void ui_window_create(struct ui_psensor *ui)
 	g_object_ref(G_OBJECT(ui->popup_menu));
 	ui->main_window = window;
 	w_graph = GTK_WIDGET(gtk_builder_get_object(builder, "graph"));
+	w_graph_percent = GTK_WIDGET(gtk_builder_get_object(builder,
+							    "graph_percent"));
+	w_graph_net = GTK_WIDGET(gtk_builder_get_object(builder,
+							"graph_net"));
+	w_graphs_box = GTK_WIDGET(gtk_builder_get_object(builder,
+							 "graphs_box"));
+	ui_ref = ui;
 	ui_graph_create(ui);
 
 	w_sensor_box = GTK_CONTAINER(gtk_builder_get_object(builder,
@@ -389,6 +408,15 @@ void ui_window_create(struct ui_psensor *ui)
 
 	ui_sensorlist_create(ui);
 
+	g_signal_connect(w_sensor_box,
+			 "size-allocate",
+			 G_CALLBACK(on_sensor_box_size_allocate),
+			 NULL);
+	g_signal_connect(w_sensors_scrolled_tree,
+			 "size-allocate",
+			 G_CALLBACK(on_sensor_box_size_allocate),
+			 NULL);
+
 	connect_cbks(GTK_WINDOW(window), menu_bar);
 
 	log_debug("ui_window_create(): show_all");
@@ -399,6 +427,62 @@ void ui_window_create(struct ui_psensor *ui)
 	g_object_unref(G_OBJECT(builder));
 
 	log_debug("ui_window_create() ends");
+}
+
+/* Keeps the sensor list pane exactly as wide as the list needs, so
+ * that no space is wasted beside it (the tree view is start-aligned
+ * and cannot use extra width). */
+static guint fit_sensorlist_idle_id;
+
+static gboolean fit_sensorlist_idle(gpointer data)
+{
+	enum sensorlist_position pos;
+	int min, nat, alloc_w, want, cur;
+
+	fit_sensorlist_idle_id = 0;
+
+	pos = config_get_sensorlist_position();
+	if (pos != SENSORLIST_POSITION_RIGHT
+	    && pos != SENSORLIST_POSITION_LEFT)
+		return G_SOURCE_REMOVE;
+
+	if (!gtk_widget_get_realized(GTK_WIDGET(w_sensor_box)))
+		return G_SOURCE_REMOVE;
+
+	gtk_widget_get_preferred_width(w_sensors_scrolled_tree, &min, &nat);
+	if (nat <= 0)
+		return G_SOURCE_REMOVE;
+
+	/* room for the scrolled window frame and a vertical scrollbar */
+	nat += 4;
+
+	alloc_w = gtk_widget_get_allocated_width(GTK_WIDGET(w_sensor_box));
+	cur = gtk_paned_get_position(GTK_PANED(w_sensor_box));
+
+	if (pos == SENSORLIST_POSITION_RIGHT)
+		want = alloc_w - nat;
+	else
+		want = nat;
+
+	if (want < 0)
+		want = 0;
+
+	if (abs(want - cur) > 2)
+		gtk_paned_set_position(GTK_PANED(w_sensor_box), want);
+
+	return G_SOURCE_REMOVE;
+}
+
+static void schedule_fit_sensorlist(void)
+{
+	if (!fit_sensorlist_idle_id)
+		fit_sensorlist_idle_id = g_idle_add(fit_sensorlist_idle, NULL);
+}
+
+static void
+on_sensor_box_size_allocate(GtkWidget *w, GdkRectangle *a, gpointer data)
+{
+	schedule_fit_sensorlist();
 }
 
 void ui_window_update(struct ui_psensor *ui)
@@ -413,6 +497,7 @@ void ui_window_update(struct ui_psensor *ui)
 		gtk_paned_set_position(GTK_PANED(w_sensor_box),
 				       cfg->window_divider_pos);
 
+	schedule_fit_sensorlist();
 }
 
 void ui_window_show(struct ui_psensor *ui)
@@ -425,15 +510,31 @@ void ui_window_show(struct ui_psensor *ui)
 static int cmp_sensors(const void *p1, const void *p2)
 {
 	const struct psensor *s1, *s2;
-	int pos1, pos2;
+	int a1, a2, pos1, pos2;
 
-	s1 = *(void **)p1;
-	s2 = *(void **)p2;
+	s1 = *(struct psensor **)p1;
+	s2 = *(struct psensor **)p2;
+
+	/* Temperatures, then percentages, then data rates. */
+	if (ui_get_sensor_group(s1) != ui_get_sensor_group(s2))
+		return ui_get_sensor_group(s1) - ui_get_sensor_group(s2);
+
+	/* Derived (aggregate) sensors are always listed first. */
+	a1 = (s1->type & SENSOR_TYPE_AGGREGATE) != 0;
+	a2 = (s2->type & SENSOR_TYPE_AGGREGATE) != 0;
+	if (a1 != a2)
+		return a2 - a1;
 
 	pos1 = config_get_sensor_position(s1->id);
 	pos2 = config_get_sensor_position(s2->id);
+	if (pos1 != pos2)
+		return pos1 - pos2;
 
-	return pos1 - pos2;
+	/* "aggregate max temp" before "aggregate avg temp". */
+	if (a1 && a2)
+		return strcmp(s2->id, s1->id);
+
+	return 0;
 }
 
 struct psensor **ui_get_sensors_ordered_by_position(struct psensor **sensors)
@@ -452,4 +553,46 @@ struct psensor **ui_get_sensors_ordered_by_position(struct psensor **sensors)
 GtkWidget *ui_get_graph(void)
 {
 	return w_graph;
+}
+
+GtkWidget *ui_get_graph_percent(void)
+{
+	return w_graph_percent;
+}
+
+GtkWidget *ui_get_graph_net(void)
+{
+	return w_graph_net;
+}
+
+int ui_get_sensor_group(const struct psensor *s)
+{
+	if (s->type & SENSOR_TYPE_NETRATE)
+		return 2;
+	if (s->type & SENSOR_TYPE_PERCENT)
+		return 1;
+	return 0;
+}
+
+void ui_graphs_update_visibility(struct ui_psensor *ui)
+{
+	int temp, pct, net;
+
+	if (!ui->sensors || !w_graph || !w_graph_percent || !w_graph_net)
+		return;
+
+	temp = graph_has_enabled_sensors(ui->sensors, ui->config,
+					 GRAPH_KIND_TEMP);
+	pct = graph_has_enabled_sensors(ui->sensors, ui->config,
+					GRAPH_KIND_PERCENT);
+	net = graph_has_enabled_sensors(ui->sensors, ui->config,
+					GRAPH_KIND_NETRATE);
+
+	/* keep one graph so the "no graphs enabled" hint has a home */
+	if (!temp && !pct && !net)
+		temp = 1;
+
+	gtk_widget_set_visible(w_graph, temp);
+	gtk_widget_set_visible(w_graph_percent, pct);
+	gtk_widget_set_visible(w_graph_net, net);
 }

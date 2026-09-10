@@ -223,6 +223,16 @@ psensor_value_to_str(unsigned int type, double value, int use_celsius)
 	if (is_temp_type(type) && !use_celsius)
 		value = celsius_to_fahrenheit(value);
 
+	if (type & SENSOR_TYPE_NETRATE) {
+		if (value == UNKNOWN_DBL_VALUE)
+			sprintf(str, "N/A");
+		else if (value >= 1000.0)
+			sprintf(str, "%.1fMB/s", value / 1000.0);
+		else
+			sprintf(str, "%.0f%s", value, unit);
+		return str;
+	}
+
 	sprintf(str, "%.0f%s", value, unit);
 
 	return str;
@@ -397,6 +407,9 @@ const char *psensor_type_to_str(unsigned int type)
 	if ((type & SENSOR_TYPE_CPU_USAGE) == SENSOR_TYPE_CPU_USAGE)
 		return "CPU Usage";
 
+	if (type & SENSOR_TYPE_AGGREGATE)
+		return "Aggregate temperature";
+
 	if (type & SENSOR_TYPE_TEMP)
 		return "Temperature";
 
@@ -412,6 +425,12 @@ const char *psensor_type_to_str(unsigned int type)
 	if (type & SENSOR_TYPE_MEMORY)
 		return "Memory";
 
+	if (type & SENSOR_TYPE_BATTERY)
+		return "Battery";
+
+	if (type & SENSOR_TYPE_NETRATE)
+		return "Network rate";
+
 	return "N/A";
 }
 
@@ -426,6 +445,8 @@ const char *psensor_type_to_unit_str(unsigned int type, int use_celsius)
 		return _("RPM");
 	} else if (type & SENSOR_TYPE_PERCENT) {
 		return _("%");
+	} else if (type & SENSOR_TYPE_NETRATE) {
+		return _("kB/s");
 	}
 	return _("N/A");
 }
