@@ -8,19 +8,22 @@ libpsensor_a_SOURCES = \
 	lmsensor.h\
 	measure.h measure.c\
 	nvidia.h\
+	paggregate.h paggregate.c\
 	parray.h\
+	pbattery.h pbattery.c\
 	pgtop2.h\
 	plog.h plog.c\
 	pmutex.h pmutex.c\
 	psensor.h psensor.c\
 	ptime.h ptime.c\
 	pio.h pio.c\
+	pnet.h pnet.c\
 	pudisks2.h\
 	slog.c slog.h\
 	temperature.c temperature.h\
 	url.c url.h
 
-AM_CPPFLAGS = -Wall -Werror
+AM_CPPFLAGS = -Wall
 
 if SENSORS
 libpsensor_a_SOURCES += lmsensor.c

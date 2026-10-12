@@ -32,7 +32,7 @@
 
 #include "psensor.h"
 
-#define PSENSOR_ICON "psensor"
+#define PSENSOR_ICON "psensor2"
 
 struct ui_psensor {
 	struct psensor **sensors;
@@ -79,6 +79,16 @@ void ui_cb_menu_quit(GtkMenuItem *mi, gpointer data);
 void ui_cb_sensor_preferences(GtkMenuItem *mi, gpointer data);
 
 GtkWidget *ui_get_graph(void);
+GtkWidget *ui_get_graph_percent(void);
+GtkWidget *ui_get_graph_net(void);
+
+/* Legend/graph group of a sensor: 0 temperatures and fans, 1
+ * percentages, 2 data rates. */
+int ui_get_sensor_group(const struct psensor *);
+
+/* Shows the graphs whose group has at least one sensor to draw and
+ * hides the others. */
+void ui_graphs_update_visibility(struct ui_psensor *);
 
 struct psensor **ui_get_sensors_ordered_by_position(struct psensor **);
 #endif

@@ -17,16 +17,18 @@ SUBDIRS = doc \
 
 dist_doc_DATA = AUTHORS \
 	COPYING \
-	INSTALL \
 	NEWS \
 	NEWS.html \
 	README \
 	README.html
 
 desktopdir = $(datadir)/applications
-desktop_DATA = psensor.desktop
+desktop_DATA = psensor2.desktop
 
-EXTRA_DIST = $(desktop_DATA) $(autostart_DATA)
+metainfodir = $(datadir)/metainfo
+metainfo_DATA = data/io.github.jeremy_rutman.psensor2.metainfo.xml
+
+EXTRA_DIST = $(desktop_DATA) $(metainfo_DATA) $(autostart_DATA)
 
 if ASCIIDOC
 README.html: README www/style.css

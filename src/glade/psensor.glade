@@ -92,11 +92,13 @@
       <column type="gpointer"/>
       <!-- column-name gboolean2 -->
       <column type="gboolean"/>
+      <!-- column-name is_sensor -->
+      <column type="gboolean"/>
     </columns>
   </object>
   <object class="GtkWindow" id="window">
     <property name="can_focus">False</property>
-    <property name="title" translatable="yes">Psensor - Temperature Monitor</property>
+    <property name="title" translatable="yes">Psensor2 - Temperature Monitor</property>
     <property name="role">psensor</property>
     <child>
       <object class="GtkBox" id="main_box">
@@ -111,7 +113,7 @@
               <object class="GtkMenuItem" id="psensor_menuitem">
                 <property name="visible">True</property>
                 <property name="can_focus">False</property>
-                <property name="label" translatable="yes">_Psensor</property>
+                <property name="label" translatable="yes">_Psensor2</property>
                 <property name="use_underline">True</property>
                 <child type="submenu">
                   <object class="GtkMenu" id="psensor_menu">
@@ -189,11 +191,50 @@
             <property name="visible">True</property>
             <property name="can_focus">True</property>
             <child>
-              <object class="GtkDrawingArea" id="graph">
+              <object class="GtkBox" id="graphs_box">
                 <property name="visible">True</property>
                 <property name="can_focus">False</property>
-                <property name="hexpand">True</property>
-                <property name="vexpand">True</property>
+                <property name="orientation">vertical</property>
+                <property name="spacing">4</property>
+                <child>
+                  <object class="GtkDrawingArea" id="graph">
+                    <property name="visible">True</property>
+                    <property name="can_focus">False</property>
+                    <property name="hexpand">True</property>
+                    <property name="vexpand">True</property>
+                  </object>
+                  <packing>
+                    <property name="expand">True</property>
+                    <property name="fill">True</property>
+                    <property name="position">0</property>
+                  </packing>
+                </child>
+                <child>
+                  <object class="GtkDrawingArea" id="graph_percent">
+                    <property name="visible">True</property>
+                    <property name="can_focus">False</property>
+                    <property name="hexpand">True</property>
+                    <property name="vexpand">True</property>
+                  </object>
+                  <packing>
+                    <property name="expand">True</property>
+                    <property name="fill">True</property>
+                    <property name="position">1</property>
+                  </packing>
+                </child>
+                <child>
+                  <object class="GtkDrawingArea" id="graph_net">
+                    <property name="visible">True</property>
+                    <property name="can_focus">False</property>
+                    <property name="hexpand">True</property>
+                    <property name="vexpand">True</property>
+                  </object>
+                  <packing>
+                    <property name="expand">True</property>
+                    <property name="fill">True</property>
+                    <property name="position">2</property>
+                  </packing>
+                </child>
               </object>
               <packing>
                 <property name="resize">True</property>
@@ -226,7 +267,7 @@
                         <child>
                           <object class="GtkCellRendererText" id="cellrenderertext1"/>
                           <attributes>
-                            <attribute name="text">0</attribute>
+                            <attribute name="markup">0</attribute>
                           </attributes>
                         </child>
                       </object>
@@ -271,6 +312,7 @@
                           <object class="GtkCellRendererText" id="cellrenderertext5"/>
                           <attributes>
                             <attribute name="background">5</attribute>
+                            <attribute name="visible">10</attribute>
                           </attributes>
                         </child>
                       </object>
@@ -284,6 +326,7 @@
                           </object>
                           <attributes>
                             <attribute name="active">6</attribute>
+                            <attribute name="visible">10</attribute>
                           </attributes>
                         </child>
                       </object>

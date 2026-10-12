@@ -56,7 +56,7 @@ void ui_notify(struct psensor *sensor, struct ui_psensor *ui)
 		return;
 
 	if (notify_is_initted() == FALSE)
-		notify_init("psensor");
+		notify_init("psensor2");
 
 	if (notify_is_initted() == TRUE) {
 		if (config_get_temperature_unit() == CELSIUS)

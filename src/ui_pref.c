@@ -26,6 +26,8 @@
 #include <lmsensor.h>
 #include <nvidia.h>
 #include <pgtop2.h>
+#include <pbattery.h>
+#include <pnet.h>
 #include <pudisks2.h>
 #include <pxdg.h>
 #include <ui.h>
@@ -95,6 +97,7 @@ void ui_pref_dialog_run(struct ui_psensor *ui)
 		*w_hide_on_startup, *w_win_restore, *w_slog_enabled,
 		*w_autostart, *w_smooth_curves, *w_atiadlsdk, *w_lmsensors,
 		*w_nvctrl, *w_gtop2, *w_hddtemp, *w_libatasmart, *w_udisks2,
+		*w_battery, *w_net, *w_aggregate_max, *w_aggregate_avg,
 		*w_decoration, *w_keep_below;
 	GtkComboBoxText *w_temp_unit;
 	GtkEntry *w_notif_script;
@@ -199,6 +202,16 @@ void ui_pref_dialog_run(struct ui_psensor *ui)
 		(gtk_builder_get_object(builder, "graph_smooth_curves"));
 	gtk_toggle_button_set_active(w_smooth_curves,
 				     config_is_smooth_curves_enabled());
+
+	w_aggregate_max = GTK_TOGGLE_BUTTON
+		(gtk_builder_get_object(builder, "aggregate_max"));
+	gtk_toggle_button_set_active(w_aggregate_max,
+				     config_is_aggregate_max_enabled());
+
+	w_aggregate_avg = GTK_TOGGLE_BUTTON
+		(gtk_builder_get_object(builder, "aggregate_avg"));
+	gtk_toggle_button_set_active(w_aggregate_avg,
+				     config_is_aggregate_avg_enabled());
 
 	w_slog_enabled = GTK_TOGGLE_BUTTON
 		(gtk_builder_get_object(builder, "enable_slog"));
@@ -310,6 +323,14 @@ void ui_pref_dialog_run(struct ui_psensor *ui)
 
 	gtk_toggle_button_set_active(w_udisks2, config_is_udisks2_enabled());
 
+	w_battery
+		= GTK_TOGGLE_BUTTON(gtk_builder_get_object(builder,
+							   "battery"));
+	gtk_toggle_button_set_active(w_battery, config_is_battery_enabled());
+
+	w_net = GTK_TOGGLE_BUTTON(gtk_builder_get_object(builder, "net"));
+	gtk_toggle_button_set_active(w_net, config_is_net_enabled());
+
 	gtk_builder_connect_signals(builder, NULL);
 
 	result = gtk_dialog_run(diag);
@@ -372,6 +393,12 @@ void ui_pref_dialog_run(struct ui_psensor *ui)
 		config_set_smooth_curves_enabled
 			(gtk_toggle_button_get_active(w_smooth_curves));
 
+		config_set_aggregate_max_enable
+			(gtk_toggle_button_get_active(w_aggregate_max));
+
+		config_set_aggregate_avg_enable
+			(gtk_toggle_button_get_active(w_aggregate_avg));
+
 		config_set_lmsensor_enable
 			(gtk_toggle_button_get_active(w_lmsensors));
 
@@ -392,6 +419,12 @@ void ui_pref_dialog_run(struct ui_psensor *ui)
 
 		config_set_udisks2_enable
 			(gtk_toggle_button_get_active(w_udisks2));
+
+		config_set_battery_enable
+			(gtk_toggle_button_get_active(w_battery));
+
+		config_set_net_enable
+			(gtk_toggle_button_get_active(w_net));
 
 		pxdg_set_autostart(gtk_toggle_button_get_active(w_autostart));
 

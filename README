@@ -1,5 +1,23 @@
-= Psensor README
+= Psensor2 README
 :docinfo2:
+
+Psensor2
+--------
+
+Psensor2 is a maintained fork of Psensor 1.2.0. It keeps the original
+sensor providers and adds:
+
+ * a labelled, gridded y axis with a configurable step;
+ * three stacked graphs (temperatures and fans, percentages, network
+   data rates), each hidden while no sensor of its group is selected;
+ * an auto-follow mode plotting the hottest temperature sensors;
+ * battery charge, network traffic rate, hottest-sensor and
+   average-temperature sensors;
+ * a legend grouped by kind that fits its width.
+
+It installs alongside psensor: binary +psensor2+, settings schema
++psensor2+, configuration in +~/.psensor2+ (imported from +~/.psensor+
+on first run). Sources and packages: https://github.com/jeremy-rutman/psensor2
 
 Introduction
 ------------

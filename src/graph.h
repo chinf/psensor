@@ -26,10 +26,23 @@
 
 extern bool is_smooth_curves_enabled;
 
+enum graph_kind {
+	GRAPH_KIND_TEMP = 0,	/* temperatures, fans, aggregates */
+	GRAPH_KIND_PERCENT = 1,	/* 0-100% sensors */
+	GRAPH_KIND_NETRATE = 2	/* network traffic, kB/s */
+};
+
 void graph_update(struct psensor **sensors,
 		  GtkWidget *w_graph,
 		  struct config *config,
-		  GtkWidget *window);
+		  GtkWidget *window,
+		  enum graph_kind kind);
+
+/* Whether at least one sensor would be drawn on the graph of the
+ * given kind. */
+int graph_has_enabled_sensors(struct psensor **sensors,
+			      const struct config *config,
+			      enum graph_kind kind);
 
 /* Compute the number of measures which must be kept. */
 int compute_values_max_length(struct config *);

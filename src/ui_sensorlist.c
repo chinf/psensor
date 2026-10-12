@@ -36,8 +36,22 @@ enum {
 	COL_GRAPH_ENABLED,
 	COL_EMPTY,
 	COL_SENSOR,
-	COL_DISPLAY_ENABLED
+	COL_DISPLAY_ENABLED,
+	/* FALSE for group header and separator rows */
+	COL_IS_SENSOR
 };
+
+static const char *group_title(int group)
+{
+	switch (group) {
+	case 1:
+		return _("Percentages");
+	case 2:
+		return _("Data rates");
+	default:
+		return _("Temperatures");
+	}
+}
 
 struct cb_data {
 	struct ui_psensor *ui;
@@ -63,13 +77,45 @@ static void populate(struct ui_psensor *ui)
 	struct psensor **ordered_sensors, **s_cur, *s;
 	unsigned int enabled;
 
+	int group, last_group;
+
 	ordered_sensors = ui_get_sensors_ordered_by_position(ui->sensors);
 	store = ui->sensors_store;
 
 	gtk_list_store_clear(store);
 
+	last_group = -1;
 	for (s_cur = ordered_sensors; *s_cur; s_cur++) {
 		s = *s_cur;
+
+		/* Each group starts with a bold header row; a blank
+		 * separator row keeps some space between groups. */
+		group = ui_get_sensor_group(s);
+		if (group != last_group) {
+			char *markup;
+
+			if (last_group >= 0) {
+				gtk_list_store_append(store, &iter);
+				gtk_list_store_set(store, &iter,
+						   COL_NAME, NULL,
+						   COL_SENSOR, NULL,
+						   COL_DISPLAY_ENABLED, TRUE,
+						   COL_IS_SENSOR, FALSE,
+						   -1);
+			}
+
+			markup = g_markup_printf_escaped("<b>%s</b>",
+							 group_title(group));
+			gtk_list_store_append(store, &iter);
+			gtk_list_store_set(store, &iter,
+					   COL_NAME, markup,
+					   COL_SENSOR, NULL,
+					   COL_DISPLAY_ENABLED, TRUE,
+					   COL_IS_SENSOR, FALSE,
+					   -1);
+			g_free(markup);
+		}
+		last_group = group;
 
 		gtk_list_store_append(store, &iter);
 
@@ -78,14 +124,20 @@ static void populate(struct ui_psensor *ui)
 		scolor = gdk_rgba_to_string(color);
 
 		enabled = config_is_sensor_enabled(s->id);
-		gtk_list_store_set(store, &iter,
-				   COL_NAME, s->name,
-				   COL_COLOR_STR, scolor,
-				   COL_GRAPH_ENABLED,
-				   config_is_sensor_graph_enabled(s->id),
-				   COL_SENSOR, s,
-				   COL_DISPLAY_ENABLED, enabled,
-				   -1);
+		{
+			char *escaped = g_markup_escape_text(s->name, -1);
+
+			gtk_list_store_set(store, &iter,
+					   COL_NAME, escaped,
+					   COL_COLOR_STR, scolor,
+					   COL_GRAPH_ENABLED,
+					   config_is_sensor_graph_enabled(s->id),
+					   COL_SENSOR, s,
+					   COL_DISPLAY_ENABLED, enabled,
+					   COL_IS_SENSOR, TRUE,
+					   -1);
+			g_free(escaped);
+		}
 		free(scolor);
 		gdk_rgba_free(color);
 	}
@@ -118,6 +170,11 @@ void ui_sensorlist_update(struct ui_psensor *ui, bool complete)
 	valid = gtk_tree_model_get_iter_first(model, &iter);
 	while (valid) {
 		gtk_tree_model_get(model, &iter, COL_SENSOR, &s, -1);
+
+		if (!s) {
+			valid = gtk_tree_model_iter_next(model, &iter);
+			continue;
+		}
 
 		value = psensor_value_to_str(s->type,
 					     psensor_get_current_value(s),
@@ -342,6 +399,11 @@ void ui_sensorlist_cb_graph_toggled(GtkCellRendererToggle *cell,
 
 	gtk_tree_model_get(fmodel, &iter, COL_SENSOR, &s, -1);
 
+	if (!s) {
+		gtk_tree_path_free(path);
+		return;
+	}
+
 	b = config_is_sensor_graph_enabled(s->id) ^ 1;
 	config_set_sensor_graph_enabled(s->id, b);
 
@@ -362,6 +424,24 @@ void ui_sensorlist_cb_graph_toggled(GtkCellRendererToggle *cell,
 					   -1);
 		valid = gtk_tree_model_iter_next(model, &iter);
 	}
+
+	ui_graphs_update_visibility(ui);
+}
+
+static gboolean
+is_separator_row(GtkTreeModel *model, GtkTreeIter *iter, gpointer data)
+{
+	struct psensor *s;
+	char *name;
+	gboolean sep;
+
+	gtk_tree_model_get(model, iter, COL_SENSOR, &s, COL_NAME, &name, -1);
+
+	/* blank rows (no sensor, no header text) are separators */
+	sep = (s == NULL && name == NULL);
+	g_free(name);
+
+	return sep;
 }
 
 void ui_sensorlist_create(struct ui_psensor *ui)
@@ -369,6 +449,11 @@ void ui_sensorlist_create(struct ui_psensor *ui)
 	GtkTreeModel *fmodel, *model;
 
 	log_fct_enter();
+
+	gtk_tree_view_set_row_separator_func(ui->sensors_tree,
+					     is_separator_row,
+					     NULL,
+					     NULL);
 
 	model = gtk_tree_view_get_model(ui->sensors_tree);
 	fmodel = gtk_tree_model_filter_new(model, NULL);

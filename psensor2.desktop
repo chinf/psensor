@@ -1,13 +1,13 @@
 [Desktop Entry]
 Type=Application
 Version=1.0
-Name=Psensor
-GenericName=Psensor
-Comment=Psensor is a graphical temperature monitor for Linux
+Name=Psensor2
+GenericName=Psensor2
+Comment=Psensor2 is a graphical temperature monitor for Linux
 Keywords=temperature;fan;monitoring;indicator;
-Icon=psensor
-TryExec=psensor
-Exec=psensor
+Icon=psensor2
+TryExec=psensor2
+Exec=psensor2
 Categories=System;Monitor;
 X-GNOME-Autostart-Delay=30
 StartupNotify=true

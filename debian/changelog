@@ -1,0 +1,10 @@
+psensor2 (2.0.0-1) unstable; urgency=medium
+
+  * Initial release of Psensor2, a fork of psensor 1.2.0.
+  * Labelled, gridded y axis; three stacked auto-hiding graphs for
+    temperatures, percentages and network data rates.
+  * New providers: battery charge, network traffic rate, hottest and
+    average temperature.
+  * Grouped legend that auto-fits its width.
+
+ -- Jeremy Rutman <jeremy.rutman@gmail.com>  Thu, 10 Sep 2026 12:00:00 -0500

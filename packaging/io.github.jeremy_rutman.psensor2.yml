@@ -1,0 +1,41 @@
+app-id: io.github.jeremy_rutman.psensor2
+runtime: org.gnome.Platform
+runtime-version: '47'
+sdk: org.gnome.Sdk
+command: psensor2
+finish-args:
+  - --share=ipc
+  - --socket=fallback-x11
+  - --socket=wayland
+  - --device=all              # hwmon / lm-sensors chips
+  - --filesystem=host-os:ro   # /sys and /proc readers
+  - --talk-name=org.freedesktop.Notifications
+  - --talk-name=org.freedesktop.UDisks2
+  - --system-talk-name=org.freedesktop.UDisks2
+modules:
+  - name: lm-sensors
+    buildsystem: simple
+    build-commands:
+      - make PREFIX=/app ETCDIR=/app/etc user
+      - make PREFIX=/app ETCDIR=/app/etc user_install
+    sources:
+      - type: archive
+        url: https://github.com/lm-sensors/lm-sensors/archive/refs/tags/V3-6-0.tar.gz
+        sha256: 0591f9fa0339f0d15e75326d0365871c2d4e2ed8aa1ff759b3a55d3734b7d197
+  - name: libgtop
+    buildsystem: meson
+    sources:
+      - type: archive
+        url: https://download.gnome.org/sources/libgtop/2.41/libgtop-2.41.3.tar.xz
+        sha256: 775676df958e2ea2452f7568f28b2ea581063d312773dd5c0b7624c1b9b2da8c
+  - name: psensor2
+    buildsystem: autotools
+    post-install:
+      # Flathub requires the desktop file and icons to carry the app id.
+      - mv /app/share/applications/psensor2.desktop /app/share/applications/io.github.jeremy_rutman.psensor2.desktop
+      - sed -i 's/^Icon=psensor2$/Icon=io.github.jeremy_rutman.psensor2/' /app/share/applications/io.github.jeremy_rutman.psensor2.desktop
+      - for d in /app/share/icons/hicolor/*/apps; do [ -f $d/psensor2.png ] && mv $d/psensor2.png $d/io.github.jeremy_rutman.psensor2.png || true; [ -f $d/psensor2.svg ] && mv $d/psensor2.svg $d/io.github.jeremy_rutman.psensor2.svg || true; done
+    sources:
+      - type: git
+        url: https://github.com/jeremy-rutman/psensor2.git
+        tag: v2.0.0

@@ -1,0 +1,69 @@
+# autotools output
+Makefile
+Makefile.in.bak
+/aclocal.m4.bak
+/autom4te.cache/
+/config.h
+/config.log
+/config.status
+/stamp-h1
+/configure.bak*
+/libtool
+/m4/
+/*.tar.gz
+/*.tar.xz
+
+# objects and binaries
+*.o
+*.a
+.deps/
+/src/psensor2
+/src/psensor
+/src/server/psensor2-server
+/src/psensor2.1
+/src/psensor.1
+/src/server/psensor2-server.1
+/src/gschemas.compiled
+/src/*.gschema.valid
+/po/*.gmo
+/po/stamp-po
+/po/POTFILES
+/po/Makevars.template
+/tests/test-*
+!/tests/test-*.sh
+
+# generated docs
+/README.html
+/NEWS.html
+
+# debian build output
+/debian/psensor2/
+/debian/.debhelper/
+/debian/*.log
+/debian/*.substvars
+/debian/files
+/debian/debhelper-build-stamp
+
+# editors / local junk
+.vscode/
+*.bak
+*.deb
+
+# regenerate with ./autogen.sh (autoreconf -fi)
+/configure
+/aclocal.m4
+/config.h.in
+/config.h.in~
+/install-sh
+/missing
+/depcomp
+/compile
+/config.guess
+/config.sub
+Makefile.in
+/psensor2-*/
+*~
+/po/*.pot
+/po/remove-potcdate.sed
+/ar-lib
+/config.rpath

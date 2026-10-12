@@ -2,7 +2,10 @@
 # Process this file with autoconf to produce a configure script.
 
 AC_PREREQ([2.69])
-AC_INIT([psensor], [1.2.0],[jeanfi@gmail.com],[psensor],[http://wpitchoune.net/psensor])
+AC_INIT([psensor2], [2.0.0],[jeremy.rutman@gmail.com],[psensor2],[https://github.com/jeremy-rutman/psensor2])
+
+dnl Reverse-DNS application id (GApplication, Flatpak, AppStream).
+AC_DEFINE([PSENSOR2_APP_ID], ["io.github.jeremy_rutman.psensor2"], [Application id])
 
 AM_INIT_AUTOMAKE([-Wall gnu])
 
@@ -31,6 +34,10 @@ AM_GNU_GETTEXT([external])
 
 # Gsettings
 GLIB_GSETTINGS
+if test ! -x "$GLIB_COMPILE_SCHEMAS"; then
+  unset GLIB_COMPILE_SCHEMAS
+  AC_PATH_PROG([GLIB_COMPILE_SCHEMAS], [glib-compile-schemas])
+fi
 
 ############### common 
 

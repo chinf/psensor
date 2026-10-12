@@ -62,6 +62,12 @@ static const char *KEY_GRAPH_FOREGROUND_COLOR
 = "graph-foreground-color";
 static const char *KEY_GRAPH_SMOOTH_CURVES_ENABLED
 = "graph-smooth-curves-enabled";
+static const char *KEY_GRAPH_Y_AXIS_STEP = "graph-y-axis-step";
+static const char *KEY_GRAPH_X_GRID_DIVISIONS = "graph-x-grid-divisions";
+static const char *KEY_GRAPH_AUTO_FOLLOW_TOP_TEMPS
+= "graph-auto-follow-top-temps";
+static const char *KEY_GRAPH_AUTO_FOLLOW_TOP_TEMPS_COUNT
+= "graph-auto-follow-top-temps-count";
 
 static const char *DEFAULT_GRAPH_FOREGROUND_COLOR = "#000000000000";
 
@@ -118,6 +124,10 @@ static const char *KEY_PROVIDER_LIBATASMART_ENABLED
 = "provider-libatasmart-enabled";
 static const char *KEY_PROVIDER_NVCTRL_ENABLED = "provider-nvctrl-enabled";
 static const char *KEY_PROVIDER_UDISKS2_ENABLED = "provider-udisks2-enabled";
+static const char *KEY_PROVIDER_BATTERY_ENABLED = "provider-battery-enabled";
+static const char *KEY_PROVIDER_NET_ENABLED = "provider-net-enabled";
+static const char *KEY_AGGREGATE_MAX_ENABLED = "aggregate-max-temp-enabled";
+static const char *KEY_AGGREGATE_AVG_ENABLED = "aggregate-avg-temp-enabled";
 
 static const char *KEY_DEFAULT_HIGH_THRESHOLD_TEMPERATURE
 = "default-high-threshold-temperature";
@@ -358,6 +368,52 @@ void config_set_smooth_curves_enabled(bool b)
 	set_bool(KEY_GRAPH_SMOOTH_CURVES_ENABLED, b);
 }
 
+double config_get_graph_y_axis_step(void)
+{
+	double v = get_double(KEY_GRAPH_Y_AXIS_STEP);
+	return (v > 0.0) ? v : 5.0;
+}
+
+void config_set_graph_y_axis_step(double step)
+{
+	if (step > 0.0)
+		set_double(KEY_GRAPH_Y_AXIS_STEP, step);
+}
+
+int config_get_graph_x_grid_divisions(void)
+{
+	int v = get_int(KEY_GRAPH_X_GRID_DIVISIONS);
+	return (v > 0) ? v : 10;
+}
+
+void config_set_graph_x_grid_divisions(int n)
+{
+	if (n > 0)
+		set_int(KEY_GRAPH_X_GRID_DIVISIONS, n);
+}
+
+bool config_get_graph_auto_follow_top_temps(void)
+{
+	return get_bool(KEY_GRAPH_AUTO_FOLLOW_TOP_TEMPS);
+}
+
+void config_set_graph_auto_follow_top_temps(bool b)
+{
+	set_bool(KEY_GRAPH_AUTO_FOLLOW_TOP_TEMPS, b);
+}
+
+int config_get_graph_auto_follow_top_temps_count(void)
+{
+	int v = get_int(KEY_GRAPH_AUTO_FOLLOW_TOP_TEMPS_COUNT);
+	return (v > 0) ? v : 5;
+}
+
+void config_set_graph_auto_follow_top_temps_count(int n)
+{
+	if (n > 0)
+		set_int(KEY_GRAPH_AUTO_FOLLOW_TOP_TEMPS_COUNT, n);
+}
+
 double config_get_default_high_threshold_temperature(void)
 {
 	return get_double(KEY_DEFAULT_HIGH_THRESHOLD_TEMPERATURE);
@@ -373,7 +429,7 @@ static void init(void)
 	log_fct_enter();
 
 	if (!settings)
-		settings = g_settings_new("psensor");
+		settings = g_settings_new("psensor2");
 
 	log_fct_exit();
 }
@@ -452,6 +508,12 @@ struct config *config_load(void)
 
 	c->sensor_values_max_length = compute_values_max_length(c);
 
+	c->graph_y_axis_step = config_get_graph_y_axis_step();
+	c->graph_x_grid_divisions = config_get_graph_x_grid_divisions();
+	c->graph_auto_follow_top_temps = config_get_graph_auto_follow_top_temps();
+	c->graph_auto_follow_top_temps_count
+		= config_get_graph_auto_follow_top_temps_count();
+
 	return c;
 }
 
@@ -483,6 +545,25 @@ void config_save(const struct config *c)
 	set_int(KEY_INTERFACE_WINDOW_DIVIDER_POS, c->window_divider_pos);
 }
 
+/* Copies $HOME/.psensor/psensor.cfg into the new user dir, if any. */
+static void migrate_from_psensor(const char *home, const char *dst_dir)
+{
+	char *src, *dst, *data;
+	gsize len;
+
+	src = g_build_filename(home, ".psensor", "psensor.cfg", NULL);
+	dst = g_build_filename(dst_dir, "psensor.cfg", NULL);
+
+	if (g_file_get_contents(src, &data, &len, NULL)) {
+		if (g_file_set_contents(dst, data, len, NULL))
+			log_info(_("Imported sensor settings from %s"), src);
+		g_free(data);
+	}
+
+	g_free(src);
+	g_free(dst);
+}
+
 const char *get_psensor_user_dir(void)
 {
 	const char *home;
@@ -495,9 +576,13 @@ const char *get_psensor_user_dir(void)
 		if (!home)
 			return NULL;
 
-		user_dir = path_append(home, ".psensor");
+		user_dir = path_append(home, ".psensor2");
 
-		if (mkdir(user_dir, 0700) == -1 && errno != EEXIST) {
+		if (mkdir(user_dir, 0700) == 0) {
+			/* First run: carry over the per-sensor settings
+			 * (names, colors, thresholds) of a psensor install. */
+			migrate_from_psensor(home, user_dir);
+		} else if (errno != EEXIST) {
 			log_err(_("Failed to create the directory %s: %s"),
 				user_dir,
 				strerror(errno));
@@ -770,6 +855,19 @@ void config_set_sensor_graph_enabled(const char *sid, bool enabled)
 	sensor_set_bool(sid, ATT_SENSOR_GRAPH_ENABLED, enabled);
 }
 
+void config_init_sensor_graph_enabled(const char *sid, bool enabled)
+{
+	GKeyFile *kfile;
+
+	kfile = get_sensor_key_file();
+
+	if (!g_key_file_has_key(kfile, sid, ATT_SENSOR_GRAPH_ENABLED, NULL))
+		g_key_file_set_boolean(kfile,
+				       sid,
+				       ATT_SENSOR_GRAPH_ENABLED,
+				       enabled);
+}
+
 bool config_get_sensor_alarm_high_threshold(const char *sid, double *v)
 {
 	return sensor_get_double(sid, ATT_SENSOR_ALARM_HIGH_THRESHOLD, v);
@@ -868,6 +966,26 @@ bool config_is_udisks2_enabled(void)
 	return get_bool(KEY_PROVIDER_UDISKS2_ENABLED);
 }
 
+bool config_is_battery_enabled(void)
+{
+	return get_bool(KEY_PROVIDER_BATTERY_ENABLED);
+}
+
+bool config_is_net_enabled(void)
+{
+	return get_bool(KEY_PROVIDER_NET_ENABLED);
+}
+
+bool config_is_aggregate_max_enabled(void)
+{
+	return get_bool(KEY_AGGREGATE_MAX_ENABLED);
+}
+
+bool config_is_aggregate_avg_enabled(void)
+{
+	return get_bool(KEY_AGGREGATE_AVG_ENABLED);
+}
+
 bool config_is_hddtemp_enabled(void)
 {
 	return get_bool(KEY_PROVIDER_HDDTEMP_ENABLED);
@@ -921,6 +1039,26 @@ void config_set_libatasmart_enable(bool b)
 void config_set_udisks2_enable(bool b)
 {
 	set_bool(KEY_PROVIDER_UDISKS2_ENABLED, b);
+}
+
+void config_set_battery_enable(bool b)
+{
+	set_bool(KEY_PROVIDER_BATTERY_ENABLED, b);
+}
+
+void config_set_net_enable(bool b)
+{
+	set_bool(KEY_PROVIDER_NET_ENABLED, b);
+}
+
+void config_set_aggregate_max_enable(bool b)
+{
+	set_bool(KEY_AGGREGATE_MAX_ENABLED, b);
+}
+
+void config_set_aggregate_avg_enable(bool b)
+{
+	set_bool(KEY_AGGREGATE_AVG_ENABLED, b);
 }
 
 enum temperature_unit config_get_temperature_unit(void)
